@@ -1,0 +1,36 @@
+# LAB-02 reference output (approximate, machine-dependent).
+# CPython 3.13, MacBook Pro M-class, no other heavy load.
+
+# benchmarking N = 1000, type = int ...
+# benchmarking N = 1000, type = BadHash ...
+# benchmarking N = 1000, type = HalfBadHash ...
+# benchmarking N = 10000, type = int ...
+# benchmarking N = 10000, type = BadHash ...
+# benchmarking N = 10000, type = HalfBadHash ...
+# benchmarking N = 100000, type = int ...
+# benchmarking N = 100000, type = BadHash ...
+# benchmarking N = 100000, type = HalfBadHash ...
+
+| N      | type        | insert ms  | lookup ms |
+|--------|-------------|------------|-----------|
+|   1000 | int         |       0.10 |      0.08 |
+|   1000 | BadHash     |       2.40 |      2.10 |
+|   1000 | HalfBadHash |       1.30 |      1.10 |
+|  10000 | int         |       1.20 |      0.90 |
+|  10000 | BadHash     |     230.00 |    210.00 |
+|  10000 | HalfBadHash |     120.00 |    105.00 |
+| 100000 | int         |      14.50 |     10.00 |
+| 100000 | BadHash     |   24800.00 |  22500.00 |
+| 100000 | HalfBadHash |   12500.00 |  11200.00 |
+
+# N ratio (largest / smallest) = 100.0x
+# int         insert ratio = 145.0x      (expect ~100, close enough — dict resize noise)
+# BadHash     insert ratio = 10333.3x    (~10000 -> O(n^2) signature)
+# HalfBadHash insert ratio =  9615.4x    (still O(n^2), constant ~2x smaller)
+
+# Reading:
+#   - `int` keys: insert is O(1) amortised, total work O(n), ratio ~ N1/N0 = 100.
+#   - `BadHash`:  every insert probes through all earlier ones, total O(n^2),
+#                 ratio ~ (N1/N0)^2 = 10000.
+#   - `HalfBadHash`: same asymptotics, but two chains of size n/2 each cost
+#                    2 * (n/2)^2 = n^2 / 2 -> half the wall time.

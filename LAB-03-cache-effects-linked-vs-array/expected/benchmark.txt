@@ -1,0 +1,24 @@
+# LAB-03 reference output (approximate, machine-dependent).
+# CPython 3.13, MacBook Pro M-class, N = 1_000_000.
+
+# building containers with N = 1000000 ...
+# benchmarking sums ...
+
+| container    | sum ms     | total MB | bytes/elem |
+|--------------|------------|----------|------------|
+| LinkedList   |     320.00 |    72.50 |       76.0 |
+| list[int]    |      32.00 |    36.00 |       37.8 |
+| array.array  |      14.00 |     7.63 |        8.0 |
+
+# LinkedList / list   slowdown = 10.00x
+# list / array.array  slowdown = 2.29x
+
+# Reading:
+#   - LinkedList sum walks one node per cache miss -> DRAM-bound.
+#   - list[int] sum walks contiguous pointers but each PyLong is boxed -> 1 indirection.
+#   - array.array sum walks raw 64-bit ints -> hits L1/L2 cache and stays there.
+#
+# Per-element memory:
+#   - array.array: 8 bytes (one machine word).
+#   - list[int]:   ~38 bytes (8 for list slot + ~28 for the PyLong on heap).
+#   - LinkedList:  ~76 bytes (Node object header + 2 slot pointers + boxed int).

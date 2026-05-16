@@ -1,0 +1,21 @@
+# LAB-01 reference output (approximate, machine-dependent)
+# CPython 3.13, MacBook Pro M-class, no other heavy load.
+
+# benchmarking N = 100000 ...
+# benchmarking N = 500000 ...
+# benchmarking N = 1000000 ...
+
+| N        | list.append | list.insert(0) | deque.append | deque.appendleft |
+|----------|-------------|----------------|--------------|------------------|
+|   100000 |      4.10 ms |       720.30 ms |      3.05 ms |          3.20 ms |
+|   500000 |     21.50 ms |     18450.10 ms |     14.80 ms |         15.10 ms |
+|  1000000 |     44.90 ms |     74820.40 ms |     29.30 ms |         29.80 ms |
+
+# N ratio (largest / smallest) = 10.0x
+# list.append   time ratio  = 10.9x  (expect ~10x)
+# list.insert   time ratio  = 103.9x  (expect ~100x for O(n^2))
+
+# Reading:
+#   - list.append scales linearly with N: 10x N -> ~10x time.
+#   - list.insert(0) scales quadratically: 10x N -> ~100x time.
+#   - deque is symmetric — both ends behave like O(1).

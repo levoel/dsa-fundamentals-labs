@@ -1,0 +1,23 @@
+# LAB-04 reference output (approximate, machine-dependent).
+# CPython 3.13, MacBook Pro M-class.
+# Defaults: 1_000_000 events, 200_000 users, K = 100, seed = 42.
+
+# generating 1000000 events for 200000 users ...
+# counting ...
+# count_events    :  120.40 ms  (162583 distinct users)
+# top_k_sort       :   38.50 ms
+# top_k_nlargest   :   18.20 ms
+# top_k_custom_heap:   28.10 ms
+
+top_k: [(123, 740), (4912, 712), (88, 705), (7301, 698), (2210, 681)]  (showing first 5)
+
+# results identical across all three methods: True
+
+# Reading:
+#   - top_k_nlargest is the winner: C-coded bounded heap, single pass.
+#   - top_k_custom_heap is the same algorithm but in pure Python -> ~1.5x slower.
+#   - top_k_sort sorts everything to keep K -> ~2x slower than nlargest.
+#
+# Ratios:
+#   t_sort / t_nlargest         ~ 2.1x  (theory: log(U)/log(K) ~ log(160k)/log(100) ~ 2.4)
+#   t_custom_heap / t_nlargest  ~ 1.5x  (Python interpreter overhead per heap op)
